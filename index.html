@@ -1,0 +1,191 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>EMI Calculator</title>
+</head>
+
+<style>
+    * {
+        box-sizing: border-box;
+    }
+
+    body {
+        font-family: Arial, sans-serif;
+        background-color: #dcfce7;
+        display: flex;
+        justify-content: center;
+        align-items: center;
+        min-height: 100vh;
+        margin: 0;
+        padding: 15px;
+    }
+
+    .container {
+        background-color: white;
+        width: 100%;
+        max-width: 400px;
+        padding: 25px;
+        border-radius: 15px;
+        box-shadow: 0 4px 15px #00000020;
+        text-align: center;
+    }
+
+    h1 {
+        text-align: center;
+        color: rgb(41, 73, 78);
+        margin-bottom: 25px;
+    }
+
+    .inputs {
+        text-align: left;
+    }
+
+    h3 {
+        font-size: 15px;
+        color: #000000;
+        margin-bottom: 8px;
+    }
+
+    input {
+        width: 100%;
+        padding: 12px;
+        border: 1px solid #000000;
+        border-radius: 6px;
+        font-size: 16px;
+        outline: none;
+    }
+
+    button {
+        padding: 12px;
+        border: none;
+        border-radius: 6px;
+        font-size: 16px;
+        cursor: pointer;
+        flex: 1;
+    }
+
+    .buttons {
+        display: flex;
+        gap: 20px;
+        margin-top: 20px;
+    }
+
+    .calculate {
+        background-color: blue;
+        color: white;
+    }
+
+    .reset {
+        background-color: #e2e8f0;
+        color: #334155;
+    }
+
+    .result {
+        text-align: center;
+        background-color: #eff6ff;
+        padding: 15px;
+        margin-top: 20px;
+        border-radius: 8px;
+    }
+
+    #monthlyemi {
+        font-size: 28px;
+        font-weight: bold;
+        color: rgb(41, 73, 78);
+        margin: 10px 0;
+    }
+</style>
+
+<script>
+
+    function calculate() {
+
+        let emi = 0;
+
+        let P = document.getElementById("P").value;
+        let R = document.getElementById("R").value;
+        let N = document.getElementById("N").value;
+
+        if (P === "" || R === "" || N === "") {
+            clearResult();
+            alert("Please fill all the fields");
+            return;
+        }
+
+        P = Number(P);
+        R = Number(R);
+        N = Number(N);
+
+        if (!Number.isFinite(P) ||
+            !Number.isFinite(R) ||
+            !Number.isFinite(N) ||
+            P <= 0 || R < 0 || N <= 0 ||
+            !Number.isInteger(N)) {
+                clearResult();
+                alert("Please enter valid loan details");
+                return;
+        }
+
+        R = R / 100;
+
+        if (R === 0) {
+            emi = P / N;
+        } else {
+            emi = P * (R / -Math.expm1(-N * Math.log1p(R)));
+        }
+
+        if (!Number.isFinite(emi) || emi <= 0) {
+            clearResult();
+            alert("Please enter valid loan details");
+            return;
+        }
+
+        document.getElementById("monthlyemi").innerHTML = '₹'+emi.toFixed(2);
+    }
+
+    function clearResult() {
+        document.getElementById("monthlyemi").innerHTML = '₹ 0';
+    }
+
+    function reset() {
+        document.getElementById("P").value = '';
+        document.getElementById("R").value = '';
+        document.getElementById("N").value = '';
+        document.getElementById("monthlyemi").innerHTML = '₹ 0';
+    }
+
+</script>
+
+<body>
+
+    <div class="container">
+
+        <h1>EMI Calculator</h1>
+
+        <div class="inputs">
+
+            <h3>Principal amount ₹</h3>
+            <input id="P" type="number" oninput="clearResult()">
+
+            <h3>Monthly interest rate in %</h3>
+            <input id="R" type="number" oninput="clearResult()">
+
+            <h3>Loan tenure in months</h3>
+            <input id="N" type="number" oninput="clearResult()">
+
+        </div>
+
+        <br>
+
+        <button class="calculate" onclick="calculate()">Calculate</button>
+        <button class="reset" onclick="reset()">Reset</button>
+
+        <h3>Monthly EMI</h3>
+        <p id="monthlyemi"><span>₹ 0</span></p>
+
+    </div>
+
+</body>
+</html>
